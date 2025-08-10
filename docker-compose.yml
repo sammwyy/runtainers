@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  runtainer:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      - RUNTIME_MASTER_TOKEN=secure-master-token-change-in-production
+      - PORT=8080
+      - DOCKER_HOST=unix:///var/run/docker.sock
+      - ALLOWED_IMAGES=ccw-node:latest,ccw-python:latest,ccw-rust:latest,ccw-go:latest,ccw-java:latest
+      - MAX_CONTAINERS=20
+      - CONTAINER_TIMEOUT=7200
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./data:/app/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+volumes:
+  data:
